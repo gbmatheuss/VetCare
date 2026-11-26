@@ -1,0 +1,111 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function autenticado() {
+      return request.auth != null;
+    }
+
+    function administrador() {
+      return autenticado()
+        && ('admin' in request.auth.token)
+        && request.auth.token.admin == true;
+    }
+
+    function perfilAtivo() {
+      return autenticado()
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.active == true
+        && ((get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.perfil == 'admin' && administrador())
+          || (get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.perfil == 'staff' && !administrador()));
+    }
+
+    function clienteAtivo() {
+      return autenticado()
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.active == true
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.perfil == 'client'
+        && !administrador();
+    }
+
+    // O perfil pode ser consultado pelo próprio usuário e pelos administradores.
+    // Nenhum cliente pode gravar perfis diretamente; as Cloud Functions usam Admin SDK.
+    match /users/{uid} {
+      allow read: if autenticado()
+                  && (request.auth.uid == uid || administrador());
+      allow write: if false;
+    }
+
+    // Alias em português para projetos que usem os nomes das coleções do enunciado.
+    match /usuarios/{uid} {
+      allow read: if autenticado()
+                  && (request.auth.uid == uid || administrador());
+      // Um usuario autenticado pode criar somente o proprio perfil basico de cliente.
+      // O perfil e imutavel pelo cliente; equipe e administradores usam Cloud Functions.
+      allow create: if autenticado()
+                    && request.auth.uid == uid
+                    && !administrador()
+                    && request.resource.data.keys().hasOnly(['uid', 'nome', 'email', 'perfil', 'active', 'dataCriacao'])
+                    && request.resource.data.keys().hasAll(['uid', 'nome', 'email', 'perfil', 'active', 'dataCriacao'])
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.nome is string
+                    && request.resource.data.nome.size() >= 2
+                    && request.resource.data.nome.size() <= 100
+                    && request.resource.data.email == request.auth.token.email
+                    && request.resource.data.perfil == 'client'
+                    && request.resource.data.active == true
+                    && request.resource.data.dataCriacao == request.time;
+      allow update, delete: if false;
+    }
+
+    // Registros da clínica: qualquer conta autenticada pode operar os documentos.
+    match /tutors/{id} {
+      allow read, write: if perfilAtivo();
+    }
+    match /tutores/{id} {
+      allow read, write: if perfilAtivo();
+    }
+    match /pets/{id} {
+      allow read, write: if perfilAtivo();
+    }
+    match /appointments/{id} {
+      allow read, write: if perfilAtivo();
+    }
+    match /agendamentos/{id} {
+      allow read, write: if perfilAtivo();
+    }
+
+    // Visitantes autenticados podem enviar e consultar somente as próprias solicitações.
+    match /bookingRequests/{id} {
+      allow create: if clienteAtivo()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['ownerUid', 'email', 'tutorName', 'phone', 'petName', 'species', 'startsAt', 'reason', 'vetId', 'status', 'createdAt'])
+        && request.resource.data.email is string
+        && request.resource.data.tutorName is string
+        && request.resource.data.tutorName.size() >= 2
+        && request.resource.data.tutorName.size() <= 100
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 8
+        && request.resource.data.phone.size() <= 30
+        && request.resource.data.petName is string
+        && request.resource.data.petName.size() >= 1
+        && request.resource.data.petName.size() <= 80
+        && request.resource.data.species in ['Cachorro', 'Gato', 'Ave', 'Outro']
+        && request.resource.data.startsAt is string
+        && request.resource.data.vetId in ['dra-camila-nunes', 'dr-rafael-costa', 'dra-marina-alves']
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() >= 3
+        && request.resource.data.reason.size() <= 500
+        && request.resource.data.createdAt is timestamp;
+      allow read: if perfilAtivo() || (clienteAtivo() && resource.data.ownerUid == request.auth.uid);
+      allow update, delete: if perfilAtivo();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
