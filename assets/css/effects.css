@@ -1,0 +1,146 @@
+/* Efeitos e animações do VetCare (carregado depois de style.css). */
+
+/* Entrada ao rolar: usa translate/scale para não disputar o transform dos efeitos de hover. */
+.reveal{opacity:0}
+.reveal.is-visible{opacity:1;animation:fx-rise .75s cubic-bezier(.2,.75,.2,1) var(--reveal-delay,0ms) backwards}
+.public-card.reveal:nth-child(1).is-visible,.dashboard-grid>.reveal:first-child.is-visible{animation-name:fx-from-left}
+.public-card.reveal:nth-child(3).is-visible,.dashboard-grid>.reveal:last-child.is-visible{animation-name:fx-from-right}
+.public-cta.reveal.is-visible,.care-banner.reveal.is-visible,.stat-card.reveal.is-visible{animation-name:fx-pop}
+/* O destaque inicial nunca fica invisível, para não atrasar o carregamento percebido. */
+.public-hero.reveal{opacity:1}
+.public-hero.reveal.is-visible{animation:none}
+.reveal.is-static.is-visible{animation:none}
+@keyframes fx-rise{from{opacity:0;translate:0 38px}}
+@keyframes fx-from-left{from{opacity:0;translate:-46px 18px;rotate:-2.5deg}}
+@keyframes fx-from-right{from{opacity:0;translate:46px 18px;rotate:2.5deg}}
+@keyframes fx-pop{from{opacity:0;scale:.9;translate:0 24px}}
+
+/* Cartões em cascata quando a seção aparece. */
+.public-card.reveal.is-visible>span{animation:fx-bounce .7s cubic-bezier(.3,1.6,.5,1) calc(var(--reveal-delay,0ms) + .3s) backwards}
+@keyframes fx-bounce{from{scale:0;rotate:-60deg}}
+
+/* Títulos palavra por palavra. */
+.fx-word{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .08em .14em;margin:0 -.08em -.14em}
+.fx-word>span{display:inline-block}
+.public-hero .fx-word>span,.reveal.is-visible .fx-word>span{animation:fx-word .8s cubic-bezier(.2,.8,.2,1) calc(var(--reveal-delay,0ms) + var(--word) * 65ms) backwards}
+@keyframes fx-word{from{translate:0 105%;rotate:7deg}}
+
+/* Destaque inicial: sublinhado desenhado, entrada em camadas e paralaxe. */
+.public-copy h1 em{position:relative;display:inline-block}
+.public-copy h1 em::after{content:'';position:absolute;left:0;right:6px;bottom:-.02em;height:.09em;border-radius:9px;background:#e9b961;transform-origin:left;animation:fx-underline .8s cubic-bezier(.6,0,.2,1) .9s backwards}
+@keyframes fx-underline{from{scale:0 1}}
+.public-copy>p,.public-copy>.btn,.public-copy>.public-secondary{animation:fx-rise .7s ease .35s backwards}
+.public-copy>.btn{animation-delay:.48s}
+.public-copy>.public-secondary{animation-delay:.58s}
+.public-copy{translate:0 calc(var(--shift,0) * .07px)}
+.public-hero-art img{translate:0 calc(var(--shift,0) * -.09px);animation:fx-settle 1.1s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes fx-settle{from{scale:1.09}}
+.public-hero-art::before{animation:fx-breathe 6s ease-in-out infinite}
+@keyframes fx-breathe{50%{scale:1.07}}
+.public-paw{translate:0 calc(var(--shift,0) * .28px)}
+.public-hero::after{content:'';position:absolute;width:300px;height:300px;left:-90px;top:-130px;border-radius:50%;background:radial-gradient(closest-side,#bfe3cfaa,#cfe8da00);pointer-events:none;animation:fx-blob 14s ease-in-out infinite alternate}
+@keyframes fx-blob{to{translate:150px 90px;rotate:140deg;scale:1.35 .8}}
+.welcome-art{translate:0 calc(var(--shift,0) * .12px)}
+
+/* Trilha de pegadas na margem. */
+.public-main{position:relative}
+.fx-trail{position:absolute;inset:0 auto 0 0;width:74px;overflow:hidden;pointer-events:none}
+.fx-trail i{position:absolute;width:22px;height:22px;rotate:var(--turn);opacity:0;scale:1.7;transition:opacity .35s,scale .35s cubic-bezier(.3,1.5,.5,1)}
+.fx-trail i.on{opacity:.2;scale:1}
+.fx-trail svg,.fx-progress svg,.fx-step svg,.fx-burst svg{display:block;width:100%;height:100%;fill:currentColor}
+.fx-trail i{color:#087e70}
+@media(max-width:1100px){.fx-trail{display:none}}
+
+/* Barra de progresso com a patinha caminhando. */
+.fx-progress{position:fixed;inset:0 0 auto 0;height:3px;z-index:30;pointer-events:none;opacity:0;transition:opacity .3s}
+.fx-scrolled .fx-progress{opacity:1}
+.fx-progress i{position:absolute;inset:0;background:linear-gradient(90deg,#087e70,#e9b961,#ed967b);transform-origin:left;transform:scaleX(var(--progress,0))}
+.fx-progress span{position:absolute;top:0;left:calc(var(--progress,0) * (100% - 18px));width:18px;height:18px;color:#ed967b;rotate:90deg}
+
+/* Cabeçalho que se compacta (a altura não muda, para não deslocar o conteúdo). */
+.public-nav{transition:background .3s,box-shadow .3s,backdrop-filter .3s}
+.fx-scrolled .public-nav{background:#ffffffd9;backdrop-filter:blur(12px);box-shadow:0 8px 28px #1d473f14}
+.public-nav .brand img{transition:scale .3s}
+.fx-scrolled .public-nav .brand img{scale:.93}
+.public-nav .brand:hover img{animation:fx-wiggle .5s ease}
+@keyframes fx-wiggle{25%{rotate:-4deg}75%{rotate:4deg}}
+.public-nav nav a{position:relative;padding:6px 0}
+.public-nav nav a::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:#e9b961;transform:scaleX(0);transform-origin:right;transition:transform .3s}
+.public-nav nav a:hover::after,.public-nav nav a.active::after{transform:scaleX(1);transform-origin:left}
+
+/* Cartões com inclinação 3D e brilho seguindo o cursor. */
+.public-card,.stat-card{position:relative;overflow:hidden}
+.public-card.fx-tilting,.public-vet-card.fx-tilting,.stat-card.fx-tilting{transition:transform .08s linear,box-shadow .25s}
+.public-card::after,.stat-card::after,.public-vet-card::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(240px circle at var(--glow-x,50%) var(--glow-y,50%),#e9b9612e,transparent 65%);opacity:0;transition:opacity .25s}
+.fx-tilting::after{opacity:1!important}
+.public-card>span{transition:rotate .3s,background .3s,color .3s}
+.public-card:hover>span{rotate:-10deg;background:#087e70;color:#fff}
+.public-vet-card img{transition:scale .5s}
+.public-vet-card:hover img{scale:1.06}
+.public-vet-card:has(input:checked){animation:fx-chosen .45s ease}
+@keyframes fx-chosen{45%{scale:1.03}}
+
+/* Botões: brilho no hover e onda no clique. */
+.btn{position:relative;overflow:hidden;isolation:isolate}
+.btn::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff55,transparent);transform:skewX(-18deg);transition:left .55s ease}
+.btn:hover::before{left:125%}
+.btn-outline::before{background:linear-gradient(100deg,transparent,#087e7022,transparent)}
+.fx-ripple{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:currentColor;pointer-events:none;animation:fx-ripple .6s ease-out forwards}
+@keyframes fx-ripple{from{opacity:.4}to{opacity:0;scale:22}}
+
+/* Painel, formulários, modal e aviso. */
+.appointment-row,.list-panel tbody tr{animation:fx-row .45s ease backwards}
+.list-panel.is-static tbody tr{animation:none}
+.appointment-row:nth-child(2),tbody tr:nth-child(2){animation-delay:.07s}
+.appointment-row:nth-child(3),tbody tr:nth-child(3){animation-delay:.14s}
+.appointment-row:nth-child(4),tbody tr:nth-child(4){animation-delay:.21s}
+.appointment-row:nth-child(n+5),tbody tr:nth-child(n+5){animation-delay:.28s}
+@keyframes fx-row{from{opacity:0;translate:-16px 0}}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:#f5faf7}
+.login-form>*,.visual-copy>*{animation:fx-rise .6s ease backwards}
+.login-form>:nth-child(3),.visual-copy>:nth-child(2){animation-delay:.08s}
+.login-form>:nth-child(4),.visual-copy>:nth-child(3){animation-delay:.16s}
+.login-form>:nth-child(n+5){animation-delay:.22s}
+.login-photo{animation:fx-from-right .9s cubic-bezier(.2,.75,.2,1) .15s backwards}
+.photo-tag{animation:float 4.5s ease-in-out infinite}
+.notice.error{animation:fx-shake .45s ease}
+@keyframes fx-shake{20%,60%{translate:-6px 0}40%,80%{translate:6px 0}}
+.modal{animation:fx-modal .4s cubic-bezier(.25,1.4,.45,1)}
+@keyframes fx-modal{from{opacity:0;scale:.85;translate:0 30px}}
+.modal-backdrop{backdrop-filter:blur(3px)}
+.modal-backdrop.is-closing{pointer-events:none;animation:fx-out .18s ease forwards}
+.modal-backdrop.is-closing .modal{animation:fx-modal-out .18s ease forwards}
+@keyframes fx-out{to{opacity:0}}
+@keyframes fx-modal-out{to{scale:.93;translate:0 18px}}
+.toast{transition:opacity .25s,transform .4s cubic-bezier(.3,1.7,.5,1)}
+.toast:not(.show){transform:translateY(24px) scale(.9)}
+
+/* Troca de página (View Transitions). Navegadores sem suporte trocam sem animação. */
+::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal}
+html[data-vt="public"]::view-transition-old(root){animation:fx-leave .65s ease both}
+html[data-vt="public"]::view-transition-new(root){animation:fx-circle .65s cubic-bezier(.65,0,.25,1) both}
+@keyframes fx-leave{to{scale:.96;opacity:.6}}
+@keyframes fx-circle{from{clip-path:circle(0 at var(--vt-x) var(--vt-y))}to{clip-path:circle(var(--vt-r) at var(--vt-x) var(--vt-y))}}
+html[data-vt="panel"] .content{view-transition-name:content}
+html[data-vt="panel"]::view-transition-old(root),html[data-vt="panel"]::view-transition-new(root){animation:none}
+html[data-vt="panel"]::view-transition-old(root){display:none}
+html[data-vt="panel"]::view-transition-old(content){animation:fx-panel-out .18s ease both}
+html[data-vt="panel"]::view-transition-new(content){animation:fx-panel-in .35s cubic-bezier(.2,.75,.2,1) .08s both}
+@keyframes fx-panel-out{to{opacity:0;translate:-24px 0}}
+@keyframes fx-panel-in{from{opacity:0;translate:36px 0}}
+
+/* Pegadas da transição e comemoração. */
+.fx-step,.fx-burst{position:fixed;z-index:50;width:30px;height:30px;margin:-15px;pointer-events:none}
+.fx-step{color:#e49b57;opacity:0;view-transition-name:none;animation:fx-step .7s ease var(--delay) forwards}
+@keyframes fx-step{0%{opacity:0;scale:1.8;rotate:var(--turn)}25%{opacity:.9;scale:1;rotate:var(--turn)}100%{opacity:0;scale:.9;rotate:var(--turn)}}
+.fx-burst{width:20px;height:20px;margin:-10px;animation:fx-burst .95s cubic-bezier(.15,.7,.35,1) forwards}
+.fx-tone-0{color:#087e70}.fx-tone-1{color:#ed967b}.fx-tone-2{color:#e9b961}
+@keyframes fx-burst{from{scale:.3}70%{opacity:1}to{translate:var(--dx) calc(var(--dy) + 50px);rotate:var(--turn);scale:1;opacity:0}}
+
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-delay:0s!important;transition-delay:0s!important}
+ .reveal{opacity:1}
+ .fx-trail,.fx-step,.fx-burst,.fx-ripple{display:none}
+ .public-copy,.public-hero-art img,.public-paw,.welcome-art{translate:none}
+}
